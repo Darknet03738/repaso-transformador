@@ -21,6 +21,7 @@ window.addEventListener('message',({source,data})=>{
 });
 const views={
  'Estudiar':ESTUDIO,
+ 'Memorizar':MEMORIZAR,
  'Tarjetas':()=>{let d=Object.keys(DECKS)[0],q=[],i=0,flip=false;
   const build=()=>{q=shuf(cards(d)).sort((a,b)=>(P[id(...a)]||0)-(P[id(...b)]||0));i=0;flip=false;draw()};
   const draw=()=>{const [k,c]=q[i]||[];if(!c){app.innerHTML='<div class="box">Mazo terminado. <button class="btn p" id="re">Otra vuelta</button></div>';$('#re').onclick=build;return}
@@ -101,7 +102,7 @@ const views={
  'Progreso':()=>{app.innerHTML='<div class="box"><h3>Dominio por mazo</h3><p class="mut">Caja 4 = dominada. Cada acierto sube una caja; un fallo la devuelve a 0.</p>'+Object.entries(DECKS).map(([k,v])=>{const s=v.reduce((a,c)=>a+(P[id(k,c)]||0),0)/(v.length*4)*100;return`<p>${esc(k)} <span class="mut">(${v.length})</span></p><div class="bar"><i style="width:${s}%"></i></div>`}).join('')+'<p><button class="btn" id="rs">Borrar progreso</button></p></div>'+
   '<div class="box"><h3>Llevar tu progreso a otro PC</h3><p class="mut">El progreso se guarda solo en este navegador. Para continuar en otro equipo: 1) pulsa «Exportar progreso». En el PC se descarga <b>progreso-trafo.json</b> en <b>Descargas</b>; en el teléfono se abre el menú de compartir para enviarlo a OneDrive, Teams o correo. 2) Lleva el archivo al otro equipo (PC o teléfono). 3) Abre ahí esta web o la app, pulsa «Importar progreso» y elige el archivo desde Descargas, Archivos u OneDrive.</p><p class="row"><button class="btn p" id="exp">Exportar progreso</button><button class="btn" id="imp">Importar progreso</button><input type="file" id="impf" accept=".json,application/json" hidden></p><p class="mut" id="impmsg" role="status"></p></div>';
   $('#rs').onclick=()=>{if(confirm('¿Borrar todo el progreso?')){P={};save();views.Progreso()}};
-  const KEYS=['repasoTrafo_v1','estudioTrafo_v1'];
+  const KEYS=['repasoTrafo_v1','estudioTrafo_v1','memoTrafo_v1'];
   $('#exp').onclick=async()=>{const data={app:'repasoTrafo',version:1,fecha:new Date().toISOString(),datos:{}};KEYS.forEach(k=>data.datos[k]=studyStorage.read(k,null));
    const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),file=new File([blob],'progreso-trafo.json',{type:'application/json'});
    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
