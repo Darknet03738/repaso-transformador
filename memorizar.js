@@ -92,7 +92,7 @@ const TEMAS_MARCA=[
   ['BC','Antes TA: TC de medida'],['BA','Antes TV: TT de medida'],['CC','Antes GB: batería'],['QA','Antes KM (contactor) o QF (interruptor)'],['QB','Antes QS: seccionador'],['KF','Antes KA, KT: relé auxiliar, temporizador'],['PF','Antes H, HL: piloto'],['SF','Antes SB, SA: pulsador, selector'],['FC','Antes FU: fusible'],['XD','Antes XT: regleta de bornes']]}
 ].map(T=>({...T,items:T.items.map(([k,v,d],i)=>({i,k,v,d:d||''}))}));
 
-function MEMORIZAR(){
+function MEMORIZAR(g0,k0){
  if(!document.getElementById('memo-css')){const s=document.createElement('style');s.id='memo-css';s.textContent=`
  .mm-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
  .mm-modes .btn.on,#mm .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -121,7 +121,8 @@ function MEMORIZAR(){
  const normal=t=>String(t).toUpperCase().replace(/\s|-/g,'');
  const pick=(arr,n)=>shuf(arr).slice(0,n);
  const MODOS=['Aprender','Parejas','Escribir','Descifra el código','Contrarreloj','Mi dominio'];
- let modo='Aprender',grupo='prot';
+ let modo='Aprender',grupo=g0||'prot',k0f=typeof k0==='number'?k0:null;
+ const kIni=n=>{const v=k0f;k0f=null;return v!=null&&v<n?v:0};
 
  function pintar(){
   const temaSel=TEMAS_MARCA.find(T=>T.id==grupo);
@@ -145,7 +146,7 @@ function MEMORIZAR(){
 
  // 1. Aprender: ficha por accesorio con el porqué del número y de la letra IEC
  function aprender(el){
-  let k=0;
+  let k=kIni(ACC.length);
   const ficha=()=>{const a=ACC[k],fam=FAMILIAS[a.num.replace(/\D.*$/,'')]||['',''];
    const l1=a.iec[0],l2=a.iec[1];
    const codigos=CODIGOS.filter(c=>c[1]==a.i);
@@ -272,7 +273,7 @@ function MEMORIZAR(){
  const CON=COMP.filter(c=>c.iec);
  const cdom=c=>c.iec?(caja('xp'+c.i)+caja('xc'+c.i))/8:caja('xp'+c.i)/4;
  function cAprender(el){
-  let k=0;
+  let k=kIni(COMP.length);
   const ficha=()=>{const c=COMP[k];
    el.innerHTML=`<div style="display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>Complementario ${k+1} de ${COMP.length}</span><span>Dominio ${Math.round(cdom(c)*100)} %</span></div>
     <div class="mm-big">${esc(c.corto)}</div>
@@ -373,7 +374,7 @@ function MEMORIZAR(){
  // ===== Temas de marcación (genérico) =====
  const tk=(T,x)=>'t'+T.id+':'+x.k;
  function tAprender(el,T){
-  let k=0;
+  let k=kIni(T.items.length);
   const ficha=()=>{const x=T.items[k];
    el.innerHTML=`<div style="display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>${k+1} de ${T.items.length}</span><span>caja ${caja(tk(T,x))}/4</span></div>
     <div class="mm-num" style="margin:10px 0">${esc(x.k)}</div><div class="mm-big">${esc(x.v)}</div>${x.d?`<p style="color:var(--mut)">Ejemplos: ${esc(x.d)}</p>`:''}

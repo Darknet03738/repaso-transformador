@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda la web en el teléfono la primera vez que se abre.
 // Cambia VERSION cada vez que actualices la web, para que los teléfonos descarguen la nueva.
-const VERSION = 'repaso-trafo-publico-v7';
+const VERSION = 'repaso-trafo-publico-v8';
 const FILES = ['./', './index.html', './inicio.js', './app.js', './datos.js', './temas.js', './guias.js', './estudio.js', './memorizar.js', './buscar.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './plano/index.html', './plano/ejercicios.js', './plano/laboratorio.js',

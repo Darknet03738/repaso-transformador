@@ -22,8 +22,8 @@ window.addEventListener('message',({source,data})=>{
 const views={
  'Estudiar':ESTUDIO,
  'Memorizar':MEMORIZAR,
- 'Tarjetas':()=>{let d=Object.keys(DECKS)[0],q=[],i=0,flip=false;
-  const build=()=>{q=shuf(cards(d)).sort((a,b)=>(P[id(...a)]||0)-(P[id(...b)]||0));i=0;flip=false;draw()};
+ 'Tarjetas':(d0,c0)=>{let d=d0&&DECKS[d0]?d0:Object.keys(DECKS)[0],q=[],i=0,flip=false,foco=c0;
+  const build=()=>{q=shuf(cards(d)).sort((a,b)=>(P[id(...a)]||0)-(P[id(...b)]||0));i=0;flip=false;if(foco!=null){const j=q.findIndex(([,c])=>c[0]===foco);if(j>0)q.unshift(q.splice(j,1)[0]);foco=null}draw()};
   const draw=()=>{const [k,c]=q[i]||[];if(!c){app.innerHTML='<div class="box">Mazo terminado. <button class="btn p" id="re">Otra vuelta</button></div>';$('#re').onclick=build;return}
    const box=P[id(k,c)]||0;
    app.innerHTML=`<div class="box row">${deckSel(d,true)}<span class="mut">Tarjeta ${i+1} de ${q.length} · caja ${box}/4</span></div>

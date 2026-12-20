@@ -20,15 +20,15 @@ function BUSCAR(term=''){
    if(g.p)add('Guía',h,'Para pensar',g.p+(typeof PISTAS!=='undefined'&&PISTAS[h]?' → '+PISTAS[h]:''),ir);
   });
   // Tarjetas
-  Object.entries(DECKS).forEach(([d,cs])=>cs.forEach(c=>add('Tarjeta',d,c[0],c[1],()=>openView('Tarjetas'))));
+  Object.entries(DECKS).forEach(([d,cs])=>cs.forEach(c=>add('Tarjeta',d,c[0],c[1],()=>openView('Tarjetas',d,c[0]))));
   // Memorizar
   if(typeof ACC!=='undefined'){
-   const irM=()=>openView('Memorizar');
-   ACC.forEach(a=>add('Memorizar','Accesorios de protección y medición',a.nombre,`Número IEEE ${a.num} · en planos: ${a.planos} · clase IEC ${a.iec} · contactos: ${a.contactos} · destino: ${a.destino}`,irM));
-   COMP.forEach(c=>add('Memorizar','Accesorios complementarios',c.corto,`${c.para}. ${c.que}${c.iec?' · clase IEC '+c.iec+' · ejemplo '+c.cod:''} · ${c.donde}`,irM));
-   CODIGOS.forEach(([cod,ai,partes])=>add('Memorizar','Códigos de plano',cod,ACC[ai].corto+' · '+partes.map(([p,s])=>p+' = '+s).join(' · '),irM));
-   Object.entries(FAMILIAS).forEach(([n,[t,d]])=>add('Memorizar','Familias de números IEEE',n+' · '+t,d,irM));
-   TEMAS_MARCA.forEach(T=>T.items.forEach(x=>add('Memorizar',T.t,x.k,x.v+(x.d?' · ej.: '+x.d:''),irM)));
+   const irM=(g,k)=>()=>openView('Memorizar',g,k);
+   ACC.forEach((a,i)=>add('Memorizar','Accesorios de protección y medición',a.nombre,`Número IEEE ${a.num} · en planos: ${a.planos} · clase IEC ${a.iec} · contactos: ${a.contactos} · destino: ${a.destino}`,irM('prot',i)));
+   COMP.forEach((c,i)=>add('Memorizar','Accesorios complementarios',c.corto,`${c.para}. ${c.que}${c.iec?' · clase IEC '+c.iec+' · ejemplo '+c.cod:''} · ${c.donde}`,irM('comp',i)));
+   CODIGOS.forEach(([cod,ai,partes])=>add('Memorizar','Códigos de plano',cod,ACC[ai].corto+' · '+partes.map(([p,s])=>p+' = '+s).join(' · '),irM('prot',ai)));
+   Object.entries(FAMILIAS).forEach(([n,[t,d]])=>add('Memorizar','Familias de números IEEE',n+' · '+t,d,irM('prot',Math.max(0,ACC.findIndex(a=>a.num.replace(/\D.*$/,'')==n)))));
+   TEMAS_MARCA.forEach(T=>T.items.forEach((x,i)=>add('Memorizar',T.t,x.k,x.v+(x.d?' · ej.: '+x.d:''),irM(T.id,i))));
   }
   BUSCAR.idx=idx;
  }
