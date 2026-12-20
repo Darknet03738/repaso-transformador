@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practica la lectura de regletas y bornas con un plano interactivo de transformadores de potencia.">
+<title>Regletas y bornas | Laboratorio de planos</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17242e;--board:#101c26;--line:#385263;--ink:#edf6f9;--muted:#b5c8d2;--mint:#8be7ce;--amber:#ffd08a;--danger:#ffc0a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI",system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:4px}button:hover:not(:disabled){border-color:var(--mint);background:#213947}a{color:var(--mint)}[hidden]{display:none!important}
+.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.mast{border-bottom:1px solid var(--line);padding:19px 0;font-weight:650}.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mast strong{display:flex;gap:11px;align-items:center}.mark{width:21px;height:21px;border:2px solid var(--mint);border-radius:50%;display:inline-grid;place-items:center}.mark:before{content:"";width:7px;height:7px;border:1px solid var(--mint);border-radius:50%}.mast a{font-size:.9rem}.intro{padding:40px 0 25px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.35rem,6vw,4.65rem);line-height:1;letter-spacing:-.065em;font-weight:680;margin-bottom:14px}.intro p,.muted{color:var(--muted)}.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.modes button,.secondary{padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:transparent}.modes [aria-pressed=true]{background:#203a3c;color:var(--mint);border-color:var(--mint)}
+.lab{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr);gap:15px;align-items:start}.schematic,.study{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}.cardhead{padding:15px 17px;border-bottom:1px solid var(--line)}.cardhead h2{font-size:1.06rem}.cardhead span{color:var(--muted);font-size:.85rem}.board{padding:16px;background:var(--board);background-image:linear-gradient(#38526330 1px,transparent 1px),linear-gradient(90deg,#38526330 1px,transparent 1px);background-size:17px 17px}.labels,.circuit{display:grid;grid-template-columns:minmax(80px,1fr) minmax(36px,.7fr) minmax(80px,1fr) minmax(61px,.85fr);align-items:center}.labels{font-size:.84rem;color:var(--muted);margin-bottom:9px;text-align:center}.rowgroup+.rowgroup{margin-top:20px;padding-top:15px;border-top:1px dashed var(--line)}.route{font-size:.87rem;margin:0 0 6px;color:var(--mint);font-weight:630}.circuit+.circuit{margin-top:8px}.point,.wire{position:relative;font:650 .89rem/1.1 ui-monospace,Consolas,monospace;min-height:45px;background:#182c38;border:1px solid var(--line);border-radius:5px;padding:4px 1px;white-space:nowrap;z-index:1}.point:before{content:"";display:inline-block;width:6px;height:6px;border:1px solid currentColor;border-radius:50%;margin-right:4px;vertical-align:1px}.wire{width:100%;border:0;border-radius:0;background:transparent;color:var(--amber);isolation:isolate}.wire:before,.dest:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #7394a6;z-index:-1}.wire span{background:var(--board);padding:3px}.wire small{display:block;line-height:1.15;font-size:.66rem;color:var(--muted);background:var(--board);margin-top:2px}.dest{position:relative;isolation:isolate;text-align:center;font-size:.82rem;padding-left:12px}.dest span{background:var(--board);padding:2px}.point.selected,.wire.selected,.point.guide,.wire.guide{outline:2px solid var(--mint);outline-offset:-2px;color:var(--mint)}.point.wrong,.wire.wrong{outline:2px solid var(--danger);outline-offset:-2px;color:var(--danger)}.legend{padding:11px 16px;color:var(--muted);font-size:.89rem}.study{padding:18px}.status{font-weight:650;color:var(--mint);font-size:.88rem;margin-bottom:7px}.study h2{font-size:1.45rem;line-height:1.2;margin-bottom:9px}.feedback{min-height:3.1em;margin-top:14px;padding:10px 12px;border-left:3px solid var(--line);background:var(--board);border-radius:4px}.feedback[data-type=ok]{border-color:var(--mint)}.feedback[data-type=error]{border-color:var(--danger)}.actions,.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.primary{background:var(--mint);border:1px solid var(--mint);color:#0d2121;border-radius:7px;padding:8px 13px;font-weight:700}.primary:hover:not(:disabled){background:#acefdc;color:#0d2121}.choices button{text-align:left;width:100%}.foot{padding:20px 0 35px;color:var(--muted);font-size:.9rem}.foot summary{cursor:pointer;color:var(--ink);width:max-content}.foot p{margin-top:7px}.score{color:var(--mint)}
+@media(max-width:840px){.lab{grid-template-columns:1fr}.study{grid-row:1}.intro{padding-top:28px}}
+@media(max-width:460px){.wrap{width:calc(100% - 24px)}.board{padding:10px 7px}.labels,.circuit{grid-template-columns:minmax(66px,1fr) minmax(44px,.65fr) minmax(68px,1fr) minmax(52px,.75fr)}.point,.wire{font-size:.78rem}.point:before{display:none}.dest{font-size:.73rem;padding-left:6px}.labels{font-size:.73rem}.study{padding:14px}.modes button{padding:7px 9px}.mast{padding:12px 0}}
+.mast{display:none}.intro{padding:12px 0}.intro h1{font-size:clamp(1.65rem,4vw,2.6rem);letter-spacing:-.035em}.wrap{width:calc(100% - 16px)}.foot{padding-bottom:12px}
+@media(max-width:400px){.labels,.circuit{grid-template-columns:minmax(59px,1fr) minmax(31px,.58fr) minmax(65px,1fr) minmax(48px,.68fr)}.board{padding:8px 6px}.point,.wire{font-size:.71rem}}
+.wire small b{display:block;font-weight:500}.wire{white-space:normal}
+</style>
+<script defer src="ejercicios.js"></script>
+<script defer src="laboratorio.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap"><strong><i class="mark" aria-hidden="true"></i>Laboratorio de planos</strong><a href="#fuente">Fuente técnica</a></div></header>
+<main class="wrap">
+<section class="intro"><h1>Regletas y bornas</h1><p>Sigue una señal desde el accesorio hasta el gabinete del transformador.</p></section>
+<nav class="modes" aria-label="Modos de práctica">
+<button type="button" data-mode="explore" aria-pressed="true">Explorar plano</button>
+<button type="button" data-mode="guide" aria-pressed="false">Ejemplo guiado</button>
+<button type="button" data-mode="quiz" aria-pressed="false">Seis retos</button>
+</nav>
+<div class="lab">
+<section class="schematic" aria-labelledby="plan-title">
+<header class="cardhead"><h2 id="plan-title">Plano didáctico de conexiones</h2><span>Buchholz del tanque principal y gabinete +MK1</span></header>
+<div class="board">
+<div class="labels" aria-hidden="true"><span>Accesorio</span><span>Hilo</span><span>Regleta</span><span>Destino</span></div>
+<div id="routes"></div>
+</div>
+<p class="legend">Toca un terminal, un hilo o una borna. Cada hilo lleva en sus extremos una marquilla con referencia cruzada: <b>borna local/borna remota</b>; la barra (/) va impresa y se lee «hacia». Los rótulos corresponden a este plano de práctica.</p>
+</section>
+<section class="study" aria-labelledby="task-title">
+<p class="status" id="status"></p>
+<h2 id="task-title" tabindex="-1"></h2>
+<p id="prompt" class="muted"></p>
+<div class="choices" id="choices" hidden></div>
+<p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+<div class="actions"><button type="button" id="next" class="primary" hidden></button><button type="button" id="hint" class="secondary" hidden>Ver pista</button></div>
+</section>
+</div>
+<footer class="foot"><details id="fuente"><summary>Fuente y alcance del plano</summary><p>Basado en <cite>Accesorios de transformadores de potencia y marcación en planos - Revisado.docx</cite>, secciones «Numeración de bornas» y «Regletas identificadas como X1, X01 y X02».</p><p>Esquema simplificado para practicar la lectura. Los hilos, las asignaciones y los destinos son ejemplos. Para un equipo real, consulta el diagrama del fabricante y el plano aprobado del gabinete.</p></details></footer>
+</main>
+<noscript>Activa JavaScript para usar el plano y resolver los retos.</noscript>
+</body>
+</html>
+
