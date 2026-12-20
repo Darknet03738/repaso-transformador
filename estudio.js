@@ -60,7 +60,7 @@ function listas(S){ // grupos de viñetas consecutivas para ordenar
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'').replace(/–/g,'-');
 
-function ESTUDIO(){
+function ESTUDIO(t0,s0){
   let ti=null,si=0,paso=0;
   const inicio=()=>{const pend=pendientes();
     app.innerHTML=`<div class="box"><h2 style="margin-top:0">Estudiar por temas</h2>
@@ -133,5 +133,5 @@ function ESTUDIO(){
       mountPractice($('#practice'));return
     }
   };
-  inicio();
+  if(t0!=null&&TEMAS[t0]){ti=t0;si=s0||0;paso=0;tema()}else inicio();
 }

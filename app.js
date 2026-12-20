@@ -39,10 +39,10 @@ const views={
  'Examen':()=>{let d='*',n=10,qs=[],i=0,ok=0,missed=[];
   const start=(retry)=>{const all=retry||shuf(cards(d)).slice(0,n);qs=all.map(([k,c])=>{const pool=DECKS[k].filter((x,j,a)=>x[1]!==c[1]&&a.findIndex(y=>y[1]===x[1])===j);return{k,c,ops:shuf([c,...shuf(pool).slice(0,3)])}});i=0;ok=0;missed=[];draw()};
   const draw=()=>{document.onkeydown=null;if(i>=qs.length){app.innerHTML=`<div class="box"><h2>Resultado: ${ok} de ${qs.length}</h2><div class="bar"><i style="width:${ok/qs.length*100}%"></i></div><p class="row"><button class="btn p" id="re">Nuevo examen</button>${missed.length?'<button class="btn" id="retry">Repetir errores</button>':''}</p></div>
-   ${missed.length?`<div class="box"><h3>Qué repasar</h3>${missed.map(({q,chosen},j)=>`<div class="missed"><strong>${esc(q.c[0])}</strong><p>Tu respuesta: ${esc(chosen[1])}</p><p>Respuesta correcta: ${esc(q.c[1])}</p><button class="btn" data-review="${j}">Consultar «${esc(q.k)}»</button></div>`).join('')}</div>`:''}`;
+   ${missed.length?`<div class="box"><h3>Qué repasar</h3>${missed.map(({q,chosen},j)=>`<div class="missed"><strong>${esc(q.c[0])}</strong><p>Tu respuesta: ${esc(chosen[1])}</p><p>Respuesta correcta: ${esc(q.c[1])}</p><button class="btn" data-review="${j}">Buscar este tema</button></div>`).join('')}</div>`:''}`;
    $('#re').onclick=()=>start();
    if($('#retry'))$('#retry').onclick=()=>start(missed.map(({q})=>[q.k,q.c]));
-   app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{const q=missed[Number(b.dataset.review)].q;openView('Consulta',q.c[0],q.k)});
+   app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{const q=missed[Number(b.dataset.review)].q;openView('Buscar',q.c[0])});
    return}
    const q=qs[i];app.innerHTML=`<div class="box row">${deckSel(d,true)}<select id="n" aria-label="Número de preguntas">${[10,20,40].map(x=>`<option ${x==n?'selected':''}>${x}</option>`).join('')}</select><span class="mut">Pregunta ${i+1} de ${qs.length} · aciertos ${ok}</span></div>
    <div class="box"><p class="mut">${esc(q.k)}</p><h3>${esc(q.c[0])}</h3>${q.ops.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o[1])}</button>`).join('')}</div>`;
@@ -95,10 +95,7 @@ const views={
    $('#out').innerHTML=`<div class="box">${h||'No reconozco el formato.'}</div>`};
   $('#go').onclick=()=>ex($('#c').value);$('#c').onkeydown=e=>{if(e.key=='Enter')ex($('#c').value)};
   document.querySelectorAll('.ex').forEach(a=>a.onclick=e=>{e.preventDefault();$('#c').value=a.textContent;ex(a.textContent)});ex($('#c').value)},
- 'Consulta':(term='',deck='')=>{app.innerHTML=`<div class="box row"><input id="s" aria-label="Buscar término" style="flex:1" placeholder="Buscar en todos los mazos (p. ej. Buchholz, 63, OLTC)"></div><div class="box lookup" id="r"></div>`;
-  const f=()=>{const t=$('#s').value.toLowerCase();const all=cards('*').filter(([k,c])=>(!deck||k===deck)&&(!t||(c[0]+' '+c[1]).toLowerCase().includes(t))).slice(0,200);
-   $('#r').innerHTML=`<table><tr><th>Término</th><th>Respuesta</th><th>Mazo</th></tr>${all.map(([k,c])=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="mut">${esc(k)}</td></tr>`).join('')}</table>`};
-  $('#s').value=term;$('#s').oninput=()=>{deck='';f()};f()},
+ 'Buscar':BUSCAR,
  'Progreso':()=>{app.innerHTML='<div class="box"><h3>Dominio por mazo</h3><p class="mut">Caja 4 = dominada. Cada acierto sube una caja; un fallo la devuelve a 0.</p>'+Object.entries(DECKS).map(([k,v])=>{const s=v.reduce((a,c)=>a+(P[id(k,c)]||0),0)/(v.length*4)*100;return`<p>${esc(k)} <span class="mut">(${v.length})</span></p><div class="bar"><i style="width:${s}%"></i></div>`}).join('')+'<p><button class="btn" id="rs">Borrar progreso</button></p></div>'+
   '<div class="box"><h3>Llevar tu progreso a otro PC</h3><p class="mut">El progreso se guarda solo en este navegador. Para continuar en otro equipo: 1) pulsa «Exportar progreso». En el PC se descarga <b>progreso-trafo.json</b> en <b>Descargas</b>; en el teléfono se abre el menú de compartir para enviarlo a OneDrive, Teams o correo. 2) Lleva el archivo al otro equipo (PC o teléfono). 3) Abre ahí esta web o la app, pulsa «Importar progreso» y elige el archivo desde Descargas, Archivos u OneDrive.</p><p class="row"><button class="btn p" id="exp">Exportar progreso</button><button class="btn" id="imp">Importar progreso</button><input type="file" id="impf" accept=".json,application/json" hidden></p><p class="mut" id="impmsg" role="status"></p></div>';
   $('#rs').onclick=()=>{if(confirm('¿Borrar todo el progreso?')){P={};save();views.Progreso()}};
