@@ -51,6 +51,31 @@ const ACC=DECKS['Accesorio ↔ número'].map(([nombre,t],i)=>{
  return {i,nombre,corto:CORTO[i]||nombre,num:f['Número'],planos:f['en planos:'],iec:f['clase IEC'],contactos:f['contactos:'],destino:f['destino:']};
 });
 
+// Accesorios complementarios (capítulo «Accesorios complementarios y lista de verificación»).
+// iec/cod: clase IEC 81346 y un código de ejemplo; '' cuando el accesorio no lleva designación eléctrica.
+const COMP=[
+ {corto:'Sonda PT100 o de fibra óptica',para:'Medir la temperatura con salida analógica',iec:'BT',cod:'-BT3',que:'Sensor de temperatura del aceite o del devanado que entrega 4–20 mA o la propia resistencia, además de los termómetros de esfera.',donde:'Lista de entradas analógicas; monitoreo o SCADA.'},
+ {corto:'Transmisor de posición de tomas',para:'Informar en qué toma está el OLTC',iec:'BG',cod:'-BG1',que:'Lo lleva el mando a motor. Envía la posición por contactos codificados, cadena de resistencias o 4–20 mA.',donde:'Regulador de tensión (90) y sistema de supervisión.'},
+ {corto:'Mando a motor del OLTC (MD)',para:'Mover el cambiador una toma por orden',iec:'MA',cod:'-MA1 (función 84LTC)',que:'Motor con eje y reenvío angular, contactores de subir y bajar, guardamotor, finales de carrera, selector local/remoto, contador de operaciones, manivela que bloquea el motor y calefacción.',donde:'Recibe órdenes del regulador 90 o de SCADA; envía posición, cambio en curso y fallas.'},
+ {corto:'Nivel del conservador del OLTC',para:'Vigilar el aceite del compartimento del OLTC',iec:'BL',cod:'-BL2',que:'El OLTC puede tener su propio conservador, nivel, respirador y alivio de presión, separados de los del tanque principal.',donde:'Anunciador (alarma por nivel).'},
+ {corto:'Calefacción anticondensación',para:'Evitar la humedad dentro del gabinete',iec:'EB',cod:'-EB1',que:'Resistencia controlada por un termostato dentro del gabinete de control.',donde:'Esquema de servicios auxiliares.'},
+ {corto:'Iluminación del gabinete',para:'Dar luz para trabajar en el gabinete',iec:'EA',cod:'-EA1',que:'Lámpara del gabinete, a menudo con interruptor de puerta, junto al tomacorriente de servicio.',donde:'Esquema de servicios auxiliares.'},
+ {corto:'Interruptores de circuitos auxiliares',para:'Proteger los circuitos auxiliares',iec:'FC',cod:'-FC1',que:'Magnetotérmicos o fusibles de la calefacción, la iluminación, los motores y el control.',donde:'Esquema de servicios auxiliares.'},
+ {corto:'Relé de ruptura de membrana',para:'Avisar si se rompe la bolsa del conservador',iec:'',cod:'',que:'En conservadores con bolsa o membrana que separa el aceite del aire. Tiene contacto de alarma.',donde:'Anunciador (alarma).'},
+ {corto:'Válvula de cierre automático',para:'Cerrar el paso entre tanque y conservador',iec:'',cod:'',que:'Va en la tubería del conservador y se cierra sola si el aceite fluye de golpe, para que el conservador no se vacíe sobre una falla.',donde:'Plano de disposición general.'},
+ {corto:'Colector de gases del Buchholz',para:'Tomar muestras del gas desde el suelo',iec:'',cod:'',que:'Tubo y válvula que bajan desde el relé Buchholz hasta una altura cómoda.',donde:'Plano de disposición general; muestra para análisis de gases.'},
+ {corto:'Bornas de tierra de núcleo y tanque',para:'Aterrizar y medir el aislamiento del núcleo',iec:'',cod:'',que:'Bornas o pasatapas accesibles del tanque, el núcleo y el bastidor.',donde:'Plano de disposición general; pruebas de aislamiento.'},
+ {corto:'Monitor DGA y de humedad',para:'Vigilar gases y humedad del aceite en línea',iec:'',cod:'',que:'Monitoreo en línea; también hay monitores de pasatapas, sensores de hidrógeno, de descargas parciales (UHF) y de vibración, reunidos en un IED.',donde:'Lista de señales; comunicación IEC 61850 o Modbus.'},
+ {corto:'Pasatapas de neutro',para:'Sacar el neutro del devanado en estrella',iec:'',cod:'',que:'Además de las fases puede haber pasatapas de neutro y de terciario. Un TC de neutro alimenta la falla a tierra restringida.',donde:'Unifilar; protección 87N o 64.'},
+ {corto:'Resistencia o reactancia de neutro',para:'Limitar la corriente de falla a tierra',iec:'',cod:'',que:'El neutro va a tierra directo, por resistencia o por reactancia. Se instala fuera del transformador.',donde:'Unifilar.'},
+ {corto:'Aguja de máxima del termómetro',para:'Guardar la temperatura más alta alcanzada',iec:'',cod:'',que:'Aguja de arrastre de los termómetros de esfera; se reinicia a mano.',donde:'En el propio indicador.'},
+ {corto:'Válvulas de los radiadores',para:'Desmontar un radiador sin vaciar el tanque',iec:'',cod:'',que:'Válvulas de cierre arriba y abajo de cada radiador, con tapones de purga de aire y de drenaje.',donde:'Plano de disposición general.'},
+ {corto:'Tubo de descarga dirigida del PRD',para:'Llevar el aceite expulsado lejos de las personas',iec:'',cod:'',que:'Conduce el aceite del dispositivo de alivio de presión hacia el suelo o el foso. El PRD además tiene un indicador mecánico visible tras actuar.',donde:'Plano de disposición general.'},
+ {corto:'Termopozos',para:'Alojar las sondas de temperatura',iec:'',cod:'',que:'Vainas en la tapa del tanque donde se meten los bulbos o sondas.',donde:'Plano de disposición general.'},
+ {corto:'Manómetro',para:'Medir la presión en trafos sellados',iec:'',cod:'',que:'Se usa en transformadores sellados o con colchón de nitrógeno.',donde:'Plano de disposición general.'},
+ {corto:'Placas de características y de conexiones',para:'Identificar el trafo y su esquema',iec:'',cod:'',que:'Datos nominales, grupo vectorial, tomas y esquema de conexiones.',donde:'Plano de disposición general.'}
+].map((c,i)=>({...c,i}));
+
 function MEMORIZAR(){
  if(!document.getElementById('memo-css')){const s=document.createElement('style');s.id='memo-css';s.textContent=`
  .mm-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -80,15 +105,18 @@ function MEMORIZAR(){
  const normal=t=>String(t).toUpperCase().replace(/\s|-/g,'');
  const pick=(arr,n)=>shuf(arr).slice(0,n);
  const MODOS=['Aprender','Parejas','Escribir','Descifra el código','Contrarreloj','Mi dominio'];
- let modo='Aprender';
+ let modo='Aprender',grupo='prot';
 
  function pintar(){
   app.innerHTML=`<div class="box"><h2 style="margin-top:0">Memorizar accesorios y marcación</h2>
    <p style="color:var(--mut);margin-top:0">Aprende de memoria el número IEEE, la clase IEC y los códigos de plano de cada accesorio. Empieza por <b>Aprender</b>, juega en <b>Parejas</b> y fija con <b>Escribir</b>.</p>
+   <div class="mm-modes" style="margin-bottom:8px">Grupo: <button class="btn ${grupo=='prot'?'on':''}" data-g="prot">Protección y medición (${ACC.length})</button><button class="btn ${grupo=='comp'?'on':''}" data-g="comp">Complementarios (${COMP.length})</button></div>
    <div class="mm-modes">${MODOS.map(m=>`<button class="btn ${m==modo?'on':''}" data-m="${m}">${m}</button>`).join('')}</div>
    <div id="mm"></div></div>`;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;pintar()});
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grupo=b.dataset.g;pintar()});
   document.onkeydown=null;
+  if(grupo=='comp')return ({'Aprender':cAprender,'Parejas':cParejas,'Escribir':cEscribir,'Descifra el código':cDescifra,'Contrarreloj':cContrarreloj,'Mi dominio':cDominio})[modo]($('#mm'));
   ({'Aprender':aprender,'Parejas':parejas,'Escribir':escribir,'Descifra el código':descifra,'Contrarreloj':contrarreloj,'Mi dominio':dominioVista})[modo]($('#mm'));
  }
 
@@ -215,6 +243,108 @@ function MEMORIZAR(){
    <p style="color:var(--mut);font-size:13px">Récords: ${Object.entries(M.records).map(([k,v])=>esc(k)+': '+v+(k.startsWith('parejas')?' s':' pts')).join(' · ')||'todavía ninguno'}</p>
    <button class="btn" id="reset">Reiniciar mi dominio</button>`;
   $('#reset').onclick=()=>{if(confirm('¿Borrar el dominio y los récords de Memorizar?')){M={cajas:{},records:{}};save();dominioVista(el)}};
+ }
+
+ // ===== Grupo «Complementarios» =====
+ const CON=COMP.filter(c=>c.iec);
+ const cdom=c=>c.iec?(caja('xp'+c.i)+caja('xc'+c.i))/8:caja('xp'+c.i)/4;
+ function cAprender(el){
+  let k=0;
+  const ficha=()=>{const c=COMP[k];
+   el.innerHTML=`<div style="display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>Complementario ${k+1} de ${COMP.length}</span><span>Dominio ${Math.round(cdom(c)*100)} %</span></div>
+    <div class="mm-big">${esc(c.corto)}</div>
+    <p style="font-size:18px;margin:0 0 10px">🎯 <b>${esc(c.para)}</b></p>
+    ${c.iec?`<div style="display:flex;gap:18px;align-items:flex-end;margin-bottom:8px"><div><div style="font-size:12px;color:var(--mut)">Clase IEC 81346</div><div class="mm-num">${c.iec}</div></div><div style="color:var(--mut)">ejemplo: <b>${esc(c.cod)}</b></div></div>
+     <p><b>¿Por qué ${c.iec}?</b> <b>${c.iec[0]}</b> = ${esc(({B:'sensor (capta una magnitud)',M:'mueve (motor)',E:'emite (luz o calor)',F:'protege'})[c.iec[0]]||'')}; <b>${c.iec[1]}</b> = ${esc(({BT:'temperatura',BG:'posición',BL:'nivel',MA:'motor eléctrico',EA:'iluminación',EB:'calefacción',FC:'protección contra sobrecorriente'})[c.iec]||'')}.</p>`
+    :`<p style="color:var(--mut)">Sin designación eléctrica propia: se identifica en el plano de disposición general o en la lista de materiales.</p>`}
+    <p><b>Qué es:</b> ${esc(c.que)}<br><b>Dónde aparece:</b> ${esc(c.donde)}</p>
+    <div style="display:flex;gap:8px"><button class="btn" id="ant">← Anterior</button><button class="btn p" id="sig">Siguiente →</button></div>`;
+   $('#ant').onclick=()=>{k=(k+COMP.length-1)%COMP.length;ficha()};$('#sig').onclick=()=>{k=(k+1)%COMP.length;ficha()};
+   document.onkeydown=e=>{if(e.key=='ArrowRight')$('#sig').click();if(e.key=='ArrowLeft')$('#ant').click()};
+  };ficha();
+ }
+ function cParejas(el){
+  let tipo='Para qué sirve';
+  const jugar=()=>{
+   const base=tipo=='Para qué sirve'?COMP:CON,val=c=>tipo=='Para qué sirve'?c.para:c.iec;
+   const ronda=pick(base,6);
+   const fichas=shuf([...ronda.map(a=>({a,t:a.corto})),...ronda.map(a=>({a,t:val(a)}))]);
+   let sel=null,hechos=0,errores=0;const t0=Date.now();
+   el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">Unir con: ${['Para qué sirve','Clase IEC'].map(t=>`<button class="btn ${t==tipo?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+    <p style="color:var(--mut);margin:0 0 10px">Toca un accesorio y luego su pareja.</p>
+    <div class="mm-grid">${fichas.map((f,i)=>`<button class="mm-tile" data-i="${i}">${esc(f.t)}</button>`).join('')}</div><div id="pfin"></div>`;
+   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;jugar()});
+   el.querySelectorAll('.mm-tile').forEach(b=>b.onclick=()=>{
+    const f=fichas[b.dataset.i];if(b.classList.contains('ok'))return;
+    if(!sel){sel=b;b.classList.add('sel');return}
+    if(sel===b){b.classList.remove('sel');sel=null;return}
+    const g=fichas[sel.dataset.i];
+    if(g.a===f.a&&g.t!==f.t){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok')});hechos++;marcar((tipo=='Clase IEC'?'xc':'xp')+f.a.i,true)}
+    else{errores++;const s=sel;[s,b].forEach(x=>x.classList.add('bad'));setTimeout(()=>[s,b].forEach(x=>x.classList.remove('bad','sel')),350)}
+    sel=null;
+    if(hechos==ronda.length){const seg=Math.round((Date.now()-t0)/1000),rk='parejas complementarios '+tipo,mejor=M.records[rk];
+     if(!errores&&(!mejor||seg<mejor)){M.records[rk]=seg;save()}
+     $('#pfin').innerHTML=`<div class="mm-fb ok" style="margin-top:14px">¡Completo en ${seg} s con ${errores} error(es)! ${M.records[rk]?'Mejor tiempo sin errores: '+M.records[rk]+' s.':''} <button class="btn p" id="otra">Otra ronda</button></div>`;$('#otra').onclick=jugar}
+   });
+  };jugar();
+ }
+ function cEscribir(el){
+  const preguntas=()=>CON.map(c=>({k:'xc'+c.i,c})).sort((x,y)=>caja(x.k)-caja(y.k)||Math.random()-.5);
+  let q=preguntas(),i=0,bien=0;
+  const una=()=>{
+   if(i>=q.length){el.innerHTML=`<div class="mm-fb ${bien>=q.length-1?'ok':'bad'}"><b>${bien} de ${q.length}</b> correctas.</div><p><button class="btn p" id="otra">Otra tanda</button></p>`;$('#otra').onclick=()=>{q=preguntas();i=0;bien=0;una()};return}
+   const p=q[i];
+   el.innerHTML=`<div style="color:var(--mut);font-size:13px">Pregunta ${i+1} de ${q.length} · caja ${caja(p.k)}/4 · solo los complementarios que llevan designación eléctrica</div>
+    <div class="mm-big">¿Qué clase IEC 81346 tiene: <b>${esc(p.c.corto)}</b>?</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="mm-in" id="r" autocomplete="off" autocapitalize="characters" aria-label="Respuesta"><button class="btn p" id="ok">Comprobar</button><button class="btn" id="nose">No sé</button></div><div id="fb"></div>`;
+   const r=$('#r');r.focus();
+   const fin=ok=>{marcar(p.k,ok);if(ok)bien++;
+    $('#fb').innerHTML=`<div class="mm-fb ${ok?'ok':'bad'}">${ok?'✅ ¡Correcto!':'❌ Era <b>'+p.c.iec+'</b>.'} Ejemplo en plano: <b>${esc(p.c.cod)}</b>. Sirve para: ${esc(p.c.para.toLowerCase())}.</div><p><button class="btn p" id="sig">Siguiente (Enter)</button></p>`;
+    $('#ok').disabled=$('#nose').disabled=r.disabled=true;$('#sig').onclick=()=>{i++;una()};$('#sig').focus()};
+   $('#ok').onclick=()=>{if(!r.value.trim())return;fin(normal(r.value)==p.c.iec)};
+   $('#nose').onclick=()=>fin(false);
+   r.onkeydown=e=>{if(e.key=='Enter')$('#ok').click()};
+  };una();
+ }
+ function cDescifra(el){
+  let ronda=pick(COMP,8),i=0,bien=0;
+  const una=()=>{
+   if(i>=ronda.length){el.innerHTML=`<div class="mm-fb ${bien>=6?'ok':'bad'}"><b>${bien} de ${ronda.length}</b> correctas.</div><p><button class="btn p" id="otra">Otra ronda</button></p>`;$('#otra').onclick=()=>{ronda=pick(COMP,8);i=0;bien=0;una()};return}
+   const c=ronda[i],inv=Math.random()<.5;
+   const ops=shuf([c,...pick(COMP.filter(x=>x!==c),3)]);
+   el.innerHTML=`<div style="color:var(--mut);font-size:13px">Pregunta ${i+1} de ${ronda.length}</div>
+    <div class="mm-big">${inv?`¿Qué accesorio sirve para: <b>${esc(c.para.toLowerCase())}</b>?`:`¿Para qué sirve: <b>${esc(c.corto)}</b>?`}</div>
+    <div style="display:grid;gap:8px">${ops.map((o,j)=>`<button class="btn" style="text-align:left" data-j="${j}">${esc(inv?o.corto:o.para)}</button>`).join('')}</div><div id="fb"></div>`;
+   el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
+    const ok=ops[b.dataset.j]===c;if(ok)bien++;marcar('xp'+c.i,ok);
+    el.querySelectorAll('[data-j]').forEach(x=>{x.disabled=true;if(ops[x.dataset.j]===c)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+    $('#fb').innerHTML=`<div class="mm-fb ${ok?'ok':'bad'}">${ok?'✅':'❌'} <b>${esc(c.corto)}</b>: ${esc(c.para.toLowerCase())}.<br>${esc(c.que)}</div><p><button class="btn p" id="sig">Siguiente</button></p>`;
+    $('#sig').onclick=()=>{i++;una()}});
+  };una();
+ }
+ function cContrarreloj(el){
+  const gen=()=>{const c=pick(COMP,1)[0],t=Math.floor(Math.random()*3);
+   if(t==0)return {q:`¿Para qué sirve <b>${esc(c.corto)}</b>?`,ops:shuf([c.para,...pick(COMP.filter(x=>x!==c).map(x=>x.para),3)]),ok:c.para};
+   if(t==1)return {q:`¿Qué sirve para <b>${esc(c.para.toLowerCase())}</b>?`,ops:shuf([c.corto,...pick(COMP.filter(x=>x!==c).map(x=>x.corto),3)]),ok:c.corto};
+   const d=pick(CON,1)[0],cls=[...new Set(CON.map(x=>x.iec))];return {q:`Clase IEC de <b>${esc(d.corto)}</b>`,ops:shuf([d.iec,...pick(cls.filter(x=>x!=d.iec),3)]),ok:d.iec}};
+  const rk='contrarreloj complementarios';
+  el.innerHTML=`<p>Responde todas las que puedas en <b>60 segundos</b>. Acierto +1, error −1.</p><p>Récord: <b>${M.records[rk]||0}</b> puntos</p><button class="btn p" id="go">¡Empezar!</button>`;
+  $('#go').onclick=()=>{let pts=0,fin=Date.now()+60000,p;
+   const tick=setInterval(()=>{const s=Math.max(0,Math.ceil((fin-Date.now())/1000));const t=$('#tt');if(!t){clearInterval(tick);return}t.textContent=s+' s';if(s<=0){clearInterval(tick);terminar()}},250);
+   const terminar=()=>{const r=pts>(M.records[rk]||0);if(r){M.records[rk]=pts;save()}
+    el.innerHTML=`<div class="mm-fb ${pts>0?'ok':'bad'}"><b>${pts} puntos.</b> ${r?'🏆 ¡Nuevo récord!':'Récord: '+M.records[rk]}</div><p><button class="btn p" id="otra">Otra vez</button></p>`;$('#otra').onclick=()=>cContrarreloj(el)};
+   const una=()=>{if(Date.now()>fin)return;p=gen();
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="mm-timer" id="tt">60 s</span><span style="font-size:20px;font-weight:700">${pts} pts</span></div>
+     <div class="mm-big">${p.q}</div><div style="display:grid;gap:8px">${p.ops.map((o,j)=>`<button class="btn" style="text-align:left" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(Date.now()>fin)return;const ok=p.ops[b.dataset.j]==p.ok;pts+=ok?1:-1;b.classList.add(ok?'ok':'bad');setTimeout(una,ok?150:600)});
+   };una();
+  };
+ }
+ function cDominio(el){
+  const filas=COMP.map(c=>[c,cdom(c)]).sort((x,y)=>x[1]-y[1]);
+  const total=Math.round(filas.reduce((s,[,d])=>s+d,0)/COMP.length*100);
+  el.innerHTML=`<p>Dominio de los complementarios: <b>${total} %</b>. Cuenta saber para qué sirve cada uno y, si lleva designación eléctrica, su clase IEC.</p>
+   ${filas.map(([c,d])=>`<div class="mm-row"><span>${esc(c.corto)}${c.iec?` <b style="color:var(--acc)">${c.iec}</b>`:''}</span><div class="mm-bar" title="${Math.round(d*100)} %"><i style="width:${Math.round(d*100)}%"></i></div></div>`).join('')}`;
  }
 
  pintar();
