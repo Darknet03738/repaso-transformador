@@ -76,6 +76,22 @@ const COMP=[
  {corto:'Placas de características y de conexiones',para:'Identificar el trafo y su esquema',iec:'',cod:'',que:'Datos nominales, grupo vectorial, tomas y esquema de conexiones.',donde:'Plano de disposición general.'}
 ].map((c,i)=>({...c,i}));
 
+// Temas de marcación: k = lo que hay que memorizar (código), v = su significado corto, d = detalle opcional
+const TEMAS_MARCA=[
+ {id:'letras',t:'Letras IEC 81346 (primera letra)',intro:'La primera letra dice QUÉ HACE el objeto, no qué es.',items:[
+  ['B','Sensor: capta una magnitud','TC, TT, termómetros, Buchholz, niveles'],['C','Almacena','Condensadores, baterías, tanques'],['E','Emite luz o calor','Iluminación, calefacción'],['F','Protege','Fusibles, magnetotérmicos, descargadores'],['G','Genera un flujo','Generadores, fuentes'],['H','Procesa materia','Equipos de proceso'],['K','Procesa información','Relés, temporizadores, IED, PLC'],['M','Acciona: da movimiento','Motores, accionamientos'],['N','Envuelve','Envolventes, cubiertas'],['P','Presenta información','Pilotos, medidores, indicadores'],['Q','Controla un flujo o acceso','Interruptores, contactores, seccionadores'],['R','Limita','Resistencias, diodos de bloqueo'],['S','Interacción humana','Pulsadores, selectores'],['T','Transforma','Transformadores, convertidores'],['U','Sujeta','Soportes, bastidores, aisladores'],['W','Guía o conduce','Cables, barras'],['X','Interfaz: interconecta','Regletas de bornes, conectores']]},
+ {id:'subclases',t:'Subclases IEC habituales',intro:'Segunda letra: precisa la magnitud o el tipo dentro de la clase.',items:[
+  ['BA','Sensor de tensión (TT)'],['BC','Sensor de corriente (TC)'],['BT','Sensor de temperatura'],['BL','Sensor de nivel'],['BP','Sensor de presión'],['BF','Sensor de flujo'],['BG','Sensor de posición'],['BU','Sensor multimagnitud (Buchholz)'],['CC','Batería'],['EA','Iluminación'],['EB','Calefacción'],['FA','Descargador (pararrayos)'],['FC','Fusible o magnetotérmico'],['KF','Relé, IED o temporizador'],['MA','Motor eléctrico'],['PF','Piloto o indicador'],['QA','Interruptor o contactor de potencia'],['QB','Seccionador'],['SF','Pulsador o selector'],['TA','Transformador de potencia o de control'],['WD','Cable de potencia'],['WG','Cable de señal'],['XD','Regleta de bornes']]},
+ {id:'prefijos',t:'Prefijos IEC',intro:'El signo delante del código dice qué aspecto se está nombrando.',items:[
+  ['=','Función: ¿a qué sistema pertenece?','=T1 transformador 1'],['+','Ubicación: ¿dónde está?','+MK1 gabinete de control'],['-','Producto: ¿qué objeto es?','-QA1, -KF3, -BT2'],[':','Borne: ¿qué terminal?','-KF3:A1, -XD1:15'],['/','Marcación cruzada: «hacia» la borna remota','-X5:21/-PM8:W1']]},
+ {id:'sufijos',t:'Sufijos IEEE',intro:'Letras después del número IEEE que precisan la función.',items:[
+  ['A','Alarma'],['B','Bloqueo'],['BF','Falla de interruptor'],['BU','Respaldo'],['C','Cierre'],['O','Apertura'],['CC','Bobina de cierre'],['TC','Bobina de disparo'],['GP','Presión de gas'],['H','Alto o caliente'],['L','Bajo o local'],['HR','Reposición manual'],['M','Motor de accionamiento'],['X','Relé auxiliar'],['T','Transformador o disparo (según contexto)']]},
+ {id:'bornas',t:'Bornas y contactos',intro:'La última cifra dice la función del contacto; la primera, su número de orden.',items:[
+  ['A1-A2','Bobina de contactor o relé'],['1-2','Contacto NC (abre al actuar)','11-12, 21-22'],['3-4','Contacto NA (cierra al actuar)','13-14, 43-44'],['1-2-4','Conmutado: común 1, NC 2, NA 4','11-12-14'],['5-6','NC con función especial (temporizado)','55-56, 15-16'],['7-8','NA con función especial (temporizado)','67-68, 17-18'],['5-6-8','Conmutado con función especial','15-16-18'],['95-96','Relé de sobrecarga: NC de disparo'],['97-98','Relé de sobrecarga: NA de señal'],['L1-T1','Contactos principales de potencia','1-2, 3-4, 5-6']]},
+ {id:'antiguos',t:'Códigos antiguos → IEC',intro:'Lo que verás en planos viejos y su equivalente IEC 81346 actual. Escribe el código nuevo.',items:[
+  ['BC','Antes TA: TC de medida'],['BA','Antes TV: TT de medida'],['CC','Antes GB: batería'],['QA','Antes KM (contactor) o QF (interruptor)'],['QB','Antes QS: seccionador'],['KF','Antes KA, KT: relé auxiliar, temporizador'],['PF','Antes H, HL: piloto'],['SF','Antes SB, SA: pulsador, selector'],['FC','Antes FU: fusible'],['XD','Antes XT: regleta de bornes']]}
+].map(T=>({...T,items:T.items.map(([k,v,d],i)=>({i,k,v,d:d||''}))}));
+
 function MEMORIZAR(){
  if(!document.getElementById('memo-css')){const s=document.createElement('style');s.id='memo-css';s.textContent=`
  .mm-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -108,14 +124,21 @@ function MEMORIZAR(){
  let modo='Aprender',grupo='prot';
 
  function pintar(){
-  app.innerHTML=`<div class="box"><h2 style="margin-top:0">Memorizar accesorios y marcación</h2>
-   <p style="color:var(--mut);margin-top:0">Aprende de memoria el número IEEE, la clase IEC y los códigos de plano de cada accesorio. Empieza por <b>Aprender</b>, juega en <b>Parejas</b> y fija con <b>Escribir</b>.</p>
-   <div class="mm-modes" style="margin-bottom:8px">Grupo: <button class="btn ${grupo=='prot'?'on':''}" data-g="prot">Protección y medición (${ACC.length})</button><button class="btn ${grupo=='comp'?'on':''}" data-g="comp">Complementarios (${COMP.length})</button></div>
+  const temaSel=TEMAS_MARCA.find(T=>T.id==grupo);
+  app.innerHTML=`<div class="box"><h2 style="margin-top:0">Memorizar</h2>
+   <label style="display:block;font-weight:600;margin-bottom:6px" for="mm-tema">Tema</label>
+   <select id="mm-tema" style="font:600 15px inherit;font-family:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;max-width:100%;margin-bottom:12px">
+    <optgroup label="★ Principal: accesorios"><option value="prot">Accesorios de protección y medición (${ACC.length})</option><option value="comp">Accesorios complementarios (${COMP.length})</option></optgroup>
+    <optgroup label="Marcación">${TEMAS_MARCA.map(T=>`<option value="${T.id}">${esc(T.t)} (${T.items.length})</option>`).join('')}</optgroup>
+   </select>
+   <p style="color:var(--mut);margin-top:0">${grupo=='prot'?'Aprende de memoria el número IEEE, la clase IEC y los códigos de plano de cada accesorio.':grupo=='comp'?'Aprende para qué sirve cada accesorio complementario y, si la tiene, su clase IEC.':esc(temaSel.intro)} Empieza por <b>Aprender</b>, juega en <b>Parejas</b> y fija con <b>Escribir</b>.</p>
    <div class="mm-modes">${MODOS.map(m=>`<button class="btn ${m==modo?'on':''}" data-m="${m}">${m}</button>`).join('')}</div>
    <div id="mm"></div></div>`;
+  $('#mm-tema').value=grupo;
+  $('#mm-tema').onchange=e=>{grupo=e.target.value;pintar()};
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;pintar()});
-  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grupo=b.dataset.g;pintar()});
   document.onkeydown=null;
+  if(temaSel)return ({'Aprender':tAprender,'Parejas':tParejas,'Escribir':tEscribir,'Descifra el código':tDescifra,'Contrarreloj':tContrarreloj,'Mi dominio':tDominio})[modo]($('#mm'),temaSel);
   if(grupo=='comp')return ({'Aprender':cAprender,'Parejas':cParejas,'Escribir':cEscribir,'Descifra el código':cDescifra,'Contrarreloj':cContrarreloj,'Mi dominio':cDominio})[modo]($('#mm'));
   ({'Aprender':aprender,'Parejas':parejas,'Escribir':escribir,'Descifra el código':descifra,'Contrarreloj':contrarreloj,'Mi dominio':dominioVista})[modo]($('#mm'));
  }
@@ -345,6 +368,96 @@ function MEMORIZAR(){
   const total=Math.round(filas.reduce((s,[,d])=>s+d,0)/COMP.length*100);
   el.innerHTML=`<p>Dominio de los complementarios: <b>${total} %</b>. Cuenta saber para qué sirve cada uno y, si lleva designación eléctrica, su clase IEC.</p>
    ${filas.map(([c,d])=>`<div class="mm-row"><span>${esc(c.corto)}${c.iec?` <b style="color:var(--acc)">${c.iec}</b>`:''}</span><div class="mm-bar" title="${Math.round(d*100)} %"><i style="width:${Math.round(d*100)}%"></i></div></div>`).join('')}`;
+ }
+
+ // ===== Temas de marcación (genérico) =====
+ const tk=(T,x)=>'t'+T.id+':'+x.k;
+ function tAprender(el,T){
+  let k=0;
+  const ficha=()=>{const x=T.items[k];
+   el.innerHTML=`<div style="display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>${k+1} de ${T.items.length}</span><span>caja ${caja(tk(T,x))}/4</span></div>
+    <div class="mm-num" style="margin:10px 0">${esc(x.k)}</div><div class="mm-big">${esc(x.v)}</div>${x.d?`<p style="color:var(--mut)">Ejemplos: ${esc(x.d)}</p>`:''}
+    <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Ver todo el tema</summary><div style="margin-top:8px">${T.items.map(y=>`<div class="mm-row" style="grid-template-columns:70px 1fr"><b style="color:var(--acc)">${esc(y.k)}</b><span>${esc(y.v)}</span></div>`).join('')}</div></details>
+    <div style="display:flex;gap:8px"><button class="btn" id="ant">← Anterior</button><button class="btn p" id="sig">Siguiente →</button></div>`;
+   $('#ant').onclick=()=>{k=(k+T.items.length-1)%T.items.length;ficha()};$('#sig').onclick=()=>{k=(k+1)%T.items.length;ficha()};
+   document.onkeydown=e=>{if(e.key=='ArrowRight')$('#sig').click();if(e.key=='ArrowLeft')$('#ant').click()};
+  };ficha();
+ }
+ function tParejas(el,T){
+  const jugar=()=>{
+   const ronda=pick(T.items,Math.min(6,T.items.length));
+   const fichas=shuf([...ronda.map(a=>({a,t:a.k,c:1})),...ronda.map(a=>({a,t:a.v,c:0}))]);
+   let sel=null,hechos=0,errores=0;const t0=Date.now();
+   el.innerHTML=`<p style="color:var(--mut);margin:0 0 10px">Une cada código con su significado.</p>
+    <div class="mm-grid">${fichas.map((f,i)=>`<button class="mm-tile" data-i="${i}" style="${f.c?'font-size:20px':''}">${esc(f.t)}</button>`).join('')}</div><div id="pfin"></div>`;
+   el.querySelectorAll('.mm-tile').forEach(b=>b.onclick=()=>{
+    const f=fichas[b.dataset.i];if(b.classList.contains('ok'))return;
+    if(!sel){sel=b;b.classList.add('sel');return}
+    if(sel===b){b.classList.remove('sel');sel=null;return}
+    const g=fichas[sel.dataset.i];
+    if(g.a===f.a&&g.c!==f.c){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok')});hechos++;marcar(tk(T,f.a),true)}
+    else{errores++;const s2=sel;[s2,b].forEach(x=>x.classList.add('bad'));setTimeout(()=>[s2,b].forEach(x=>x.classList.remove('bad','sel')),350)}
+    sel=null;
+    if(hechos==ronda.length){const seg=Math.round((Date.now()-t0)/1000),rk='parejas '+T.t,mejor=M.records[rk];
+     if(!errores&&(!mejor||seg<mejor)){M.records[rk]=seg;save()}
+     $('#pfin').innerHTML=`<div class="mm-fb ok" style="margin-top:14px">¡Completo en ${seg} s con ${errores} error(es)! ${M.records[rk]?'Mejor tiempo sin errores: '+M.records[rk]+' s.':''} <button class="btn p" id="otra">Otra ronda</button></div>`;$('#otra').onclick=jugar}
+   });
+  };jugar();
+ }
+ function tEscribir(el,T){
+  const preguntas=()=>[...T.items].sort((x,y)=>caja(tk(T,x))-caja(tk(T,y))||Math.random()-.5).slice(0,10);
+  let q=preguntas(),i=0,bien=0;
+  const una=()=>{
+   if(i>=q.length){el.innerHTML=`<div class="mm-fb ${bien>=q.length*.8?'ok':'bad'}"><b>${bien} de ${q.length}</b> correctas. Las que fallaste saldrán primero.</div><p><button class="btn p" id="otra">Otra tanda</button></p>`;$('#otra').onclick=()=>{q=preguntas();i=0;bien=0;una()};return}
+   const x=q[i];
+   el.innerHTML=`<div style="color:var(--mut);font-size:13px">Pregunta ${i+1} de ${q.length} · caja ${caja(tk(T,x))}/4</div>
+    <div class="mm-big">Escribe el código: <b>${esc(x.v)}</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="mm-in" id="r" autocomplete="off" autocapitalize="characters" aria-label="Respuesta"><button class="btn p" id="ok">Comprobar</button><button class="btn" id="nose">No sé</button></div><div id="fb"></div>`;
+   const r=$('#r');r.focus();
+   const fin=ok=>{marcar(tk(T,x),ok);if(ok)bien++;
+    $('#fb').innerHTML=`<div class="mm-fb ${ok?'ok':'bad'}">${ok?'✅ ¡Correcto!':'❌ Era <b>'+esc(x.k)+'</b>.'}${x.d?' Ejemplos: '+esc(x.d)+'.':''}</div><p><button class="btn p" id="sig">Siguiente (Enter)</button></p>`;
+    $('#ok').disabled=$('#nose').disabled=r.disabled=true;$('#sig').onclick=()=>{i++;una()};$('#sig').focus()};
+   $('#ok').onclick=()=>{const v=r.value.trim();if(!v)return;fin(normal(v)==normal(x.k)||(x.k.length==1&&v==x.k))};
+   $('#nose').onclick=()=>fin(false);
+   r.onkeydown=e=>{if(e.key=='Enter')$('#ok').click()};
+  };una();
+ }
+ function tDescifra(el,T){
+  let ronda=pick(T.items,Math.min(8,T.items.length)),i=0,bien=0;
+  const una=()=>{
+   if(i>=ronda.length){el.innerHTML=`<div class="mm-fb ${bien>=ronda.length*.75?'ok':'bad'}"><b>${bien} de ${ronda.length}</b> correctas.</div><p><button class="btn p" id="otra">Otra ronda</button></p>`;$('#otra').onclick=()=>{ronda=pick(T.items,Math.min(8,T.items.length));i=0;bien=0;una()};return}
+   const x=ronda[i],ops=shuf([x,...pick(T.items.filter(y=>y!==x),3)]);
+   el.innerHTML=`<div style="color:var(--mut);font-size:13px">Pregunta ${i+1} de ${ronda.length}</div>
+    <p style="margin:6px 0">En el plano ves:</p><div class="mm-num" style="margin-bottom:12px">${esc(x.k)}</div><p style="margin:0 0 8px">¿Qué significa?</p>
+    <div style="display:grid;gap:8px">${ops.map((o,j)=>`<button class="btn" style="text-align:left" data-j="${j}">${esc(o.v)}</button>`).join('')}</div><div id="fb"></div>`;
+   el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
+    const ok=ops[b.dataset.j]===x;if(ok)bien++;marcar(tk(T,x),ok);
+    el.querySelectorAll('[data-j]').forEach(y=>{y.disabled=true;if(ops[y.dataset.j]===x)y.classList.add('ok');else if(y===b)y.classList.add('bad')});
+    $('#fb').innerHTML=`<div class="mm-fb ${ok?'ok':'bad'}">${ok?'✅':'❌'} <b>${esc(x.k)}</b> = ${esc(x.v)}${x.d?'<br>Ejemplos: '+esc(x.d):''}</div><p><button class="btn p" id="sig">Siguiente</button></p>`;
+    $('#sig').onclick=()=>{i++;una()}});
+  };una();
+ }
+ function tContrarreloj(el,T){
+  const gen=()=>{const x=pick(T.items,1)[0],otros=pick(T.items.filter(y=>y!==x),3);
+   return Math.random()<.5?{q:`¿Qué significa <b>${esc(x.k)}</b>?`,ops:shuf([x.v,...otros.map(y=>y.v)]),ok:x.v}:{q:`¿Qué código es: <b>${esc(x.v)}</b>?`,ops:shuf([x.k,...otros.map(y=>y.k)]),ok:x.k}};
+  const rk='contrarreloj '+T.t;
+  el.innerHTML=`<p>Responde todas las que puedas en <b>60 segundos</b>. Acierto +1, error −1.</p><p>Récord: <b>${M.records[rk]||0}</b> puntos</p><button class="btn p" id="go">¡Empezar!</button>`;
+  $('#go').onclick=()=>{let pts=0,fin=Date.now()+60000,p;
+   const tick=setInterval(()=>{const sg=Math.max(0,Math.ceil((fin-Date.now())/1000));const t=$('#tt');if(!t){clearInterval(tick);return}t.textContent=sg+' s';if(sg<=0){clearInterval(tick);terminar()}},250);
+   const terminar=()=>{const r=pts>(M.records[rk]||0);if(r){M.records[rk]=pts;save()}
+    el.innerHTML=`<div class="mm-fb ${pts>0?'ok':'bad'}"><b>${pts} puntos.</b> ${r?'🏆 ¡Nuevo récord!':'Récord: '+M.records[rk]}</div><p><button class="btn p" id="otra">Otra vez</button></p>`;$('#otra').onclick=()=>tContrarreloj(el,T)};
+   const una=()=>{if(Date.now()>fin)return;p=gen();
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="mm-timer" id="tt">60 s</span><span style="font-size:20px;font-weight:700">${pts} pts</span></div>
+     <div class="mm-big">${p.q}</div><div style="display:grid;gap:8px">${p.ops.map((o,j)=>`<button class="btn" style="text-align:left" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(Date.now()>fin)return;const ok=p.ops[b.dataset.j]==p.ok;pts+=ok?1:-1;b.classList.add(ok?'ok':'bad');setTimeout(una,ok?150:600)});
+   };una();
+  };
+ }
+ function tDominio(el,T){
+  const filas=T.items.map(x=>[x,caja(tk(T,x))/4]).sort((a,b)=>a[1]-b[1]);
+  const total=Math.round(filas.reduce((s2,[,d])=>s2+d,0)/T.items.length*100);
+  el.innerHTML=`<p>Dominio de «${esc(T.t)}»: <b>${total} %</b>.</p>
+   ${filas.map(([x,d])=>`<div class="mm-row"><span><b style="color:var(--acc)">${esc(x.k)}</b> ${esc(x.v)}</span><div class="mm-bar" title="${Math.round(d*100)} %"><i style="width:${Math.round(d*100)}%"></i></div></div>`).join('')}`;
  }
 
  pintar();
