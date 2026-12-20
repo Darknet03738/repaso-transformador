@@ -6,15 +6,15 @@ function BUSCAR(term=''){
   const idx=[],add=(tipo,donde,titulo,texto,ir)=>{if(texto&&String(texto).trim())idx.push({tipo,donde,titulo,texto:String(texto),n:sinTilde(titulo+' '+texto),ir})};
   // Documento (temas del Word)
   TEMAS.forEach((T,ti)=>T.s.forEach((S,si)=>{
-   const ir=()=>openView('Estudiar',ti,si),donde=T.h+' › '+S.h;
-   S.b.forEach(b=>{
+   const donde=T.h+' › '+S.h;
+   S.b.forEach((b,bi)=>{const ir=()=>openView('Estudiar',ti,si,bi);
     if(b.t==='p')add('Documento',donde,b.lead?b.lead.replace(/\.$/,''):S.h,b.x,ir);
     if(b.t==='tabla')b.rows.slice(1).forEach(r=>add('Documento',donde,r[0],r.slice(1).map((c,i)=>(b.rows[0][i+1]?b.rows[0][i+1]+': ':'')+c).join(' · '),ir));
    });
   }));
   // Guías de estudio
   if(typeof GUIAS!=='undefined')Object.entries(GUIAS).forEach(([h,g])=>{
-   const ti=TEMAS.findIndex(T=>T.h===h),ir=ti>=0?()=>openView('Estudiar',ti,0):null;
+   const ti=TEMAS.findIndex(T=>T.h===h),ir=ti>=0?()=>openView('Estudiar',ti,0,'guia'):null;
    add('Guía',h,'Explicación sencilla',[g.e,g.i].filter(Boolean).join(' '),ir);
    if(g.k)add('Guía',h,'Ideas clave',[].concat(g.k).join(' · '),ir);
    if(g.p)add('Guía',h,'Para pensar',g.p+(typeof PISTAS!=='undefined'&&PISTAS[h]?' → '+PISTAS[h]:''),ir);

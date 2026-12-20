@@ -60,8 +60,8 @@ function listas(S){ // grupos de viñetas consecutivas para ordenar
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'').replace(/–/g,'-');
 
-function ESTUDIO(t0,s0){
-  let ti=null,si=0,paso=0;
+function ESTUDIO(t0,s0,b0){
+  let ti=null,si=0,paso=0,foco=null;
   const inicio=()=>{const pend=pendientes();
     app.innerHTML=`<div class="box"><h2 style="margin-top:0">Estudiar por temas</h2>
      <div class="row"><button class="btn p" id="begin">Empezar desde cero</button><button class="btn" id="review-today">Repasar hoy (${pend.length})</button><button class="btn" id="open-practice">Practicar con el plano</button></div>
@@ -92,8 +92,8 @@ function ESTUDIO(t0,s0){
   const paint=(p,T,S)=>{const z=$('#zona');
     if(p==='Leer'){const G=GUIAS[T.h]||{},first=S===T.s[0];
       const guia=G.e?(first?`<div class="guia"><div class="gtag">🎯 Objetivo</div><p>${esc(G.o)}</p><div class="gtag">📖 Explicación sencilla</div><p>${sig(G.e)}</p><div class="gtag">💡 Para imaginarlo</div><p><i>${esc(G.a)}</i></p><div class="gtag">✅ Ideas clave</div><ul>${G.k.map(k=>`<li>${sig(k)}</li>`).join('')}</ul></div>`:`<div class="guia mini"><b>🎯 En este tema:</b> ${esc(G.o)}</div>`):'';
-      const bl=S.b,R=shuf(recuerdos(S)),N=3;let shown=Math.min(N,bl.length),q=0;
-      const dr=()=>{let h=`<h3 style="margin-top:0">${esc(S.h==='Introducción'?T.h:S.h)}</h3>`+guia+`<div class="bar"><i style="width:${shown/bl.length*100}%"></i></div><p class="mut">Leído ${shown} de ${bl.length} bloques</p>`+bl.slice(0,shown).map(b=>bloqueHTML(b)).join('');
+      const bl=S.b,R=shuf(recuerdos(S)),N=3;let shown=Math.min(N,bl.length),q=0;const f=foco;foco=null;if(typeof f==='number')shown=Math.max(shown,Math.min(bl.length,f+1));
+      const dr=()=>{let h=`<h3 style="margin-top:0">${esc(S.h==='Introducción'?T.h:S.h)}</h3>`+guia+`<div class="bar"><i style="width:${shown/bl.length*100}%"></i></div><p class="mut">Leído ${shown} de ${bl.length} bloques</p>`+bl.slice(0,shown).map((b,i)=>`<div data-b="${i}">${bloqueHTML(b)}</div>`).join('');
         if(shown<bl.length){const RR=recuerdos({b:bl.slice(Math.max(0,shown-N),shown)});const c=RR.length?RR[Math.floor(Math.random()*RR.length)]:null;
           h+=c?`<div class="check"><div class="gtag">🧠 Antes de seguir, ¿lo recuerdas?</div><p><b>${esc(c.q)}</b></p><button class="btn" id="cv">Ver respuesta</button><p id="ca" style="display:none">${sig(c.a)}</p></div>`:'';
           h+=`<p><button class="btn p" id="mas">Continuar leyendo ↓</button></p>`}
@@ -102,7 +102,9 @@ function ESTUDIO(t0,s0){
         if($('#cv'))$('#cv').onclick=()=>{$('#ca').style.display='block';$('#cv').remove()};
         if($('#pv'))$('#pv').onclick=()=>{$('#pa').style.display='block';$('#pv').remove()};
         if($('#mas'))$('#mas').onclick=()=>{shown=Math.min(bl.length,shown+N);q++;dr()}};
-      dr();return}
+      dr();
+      if(f!=null){const el=typeof f==='number'?z.querySelector(`[data-b="${f}"]`):z.querySelector('.guia');if(el){el.classList.add('foco');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),50);setTimeout(()=>el.classList.remove('foco'),2600)}}
+      return}
     if(p==='Recordar'){const R=shuf(recuerdos(S));if(!R.length){z.innerHTML='<p>Escribe sin mirar las ideas principales de este subtema y luego compáralas con el texto.</p><textarea id="t" rows="6" style="width:100%"></textarea><p><button class="btn" id="v">Ver el texto</button></p><div id="o"></div>';$('#v').onclick=()=>$('#o').innerHTML=S.b.map(bloqueHTML).join('');return}
       let i=0;const dr=()=>{if(i>=R.length){z.innerHTML='<p>Terminaste el recuerdo activo de este subtema.</p>';return}
         z.innerHTML=`<p class="mut">Recuerdo activo ${i+1} de ${R.length}. Responde en tu cabeza (o escribe) antes de ver la respuesta.</p><h3>${esc(R[i].q)}</h3><textarea rows="3" style="width:100%" placeholder="Tu respuesta…"></textarea><p><button class="btn p" id="v">Ver respuesta</button></p><div id="o"></div>`;
@@ -133,5 +135,5 @@ function ESTUDIO(t0,s0){
       mountPractice($('#practice'));return
     }
   };
-  if(t0!=null&&TEMAS[t0]){ti=t0;si=s0||0;paso=0;tema()}else inicio();
+  if(t0!=null&&TEMAS[t0]){ti=t0;si=s0||0;paso=0;foco=b0==null?null:b0;tema();if(foco==null)window.scrollTo(0,0)}else inicio();
 }
